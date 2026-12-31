@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf9ef" />
+  <title>给 康康 的十二颗葡萄 · 2027</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 边缘漂浮数字矩阵（程序化低对比氛围背景） -->
+  <canvas id="ascii" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <!-- 顶部眉标与主题/声音开关 -->
+    <header class="topbar">
+      <div class="brand" id="headerTag">2027 LAS DOCE UVAS · FOR 康康</div>
+      <div class="controls">
+        <button type="button" class="ctrl-btn theme-btn" id="themeToggle" aria-label="切换浅色或深色主题">
+          <span class="moon-icon" aria-hidden="true"></span>
+          <span id="themeLabel">深色</span>
+        </button>
+        <button type="button" class="ctrl-btn sound-btn" id="soundToggle" aria-pressed="true" aria-label="开关钟声与音效">
+          <span>声音</span>
+          <span id="soundLabel">开</span>
+          <span class="dot-indicator" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主舞台：标题 + 左侧计时 + 中央表盘 + 右侧进度 -->
+    <section class="stage">
+      <div class="hero">
+        <h1 class="hero-title" id="heroTitle">Deseos</h1>
+        <p class="hero-sub" id="heroSubtitle">给 康康 的十二颗葡萄</p>
+      </div>
+
+      <div class="workspace">
+        <!-- 左栏：跨年倒计时 / 在一起天数 -->
+        <aside class="side side-left" aria-live="polite">
+          <div class="meta-label" id="clockLabel">距 2027 新年</div>
+          <div class="clock-value" id="clockValue">00:00:00</div>
+          <div class="clock-sub" id="clockSub">2026·12·31</div>
+        </aside>
+
+        <!-- 中央：十二颗葡萄表盘 -->
+        <div class="dial-wrap">
+          <canvas id="dial" width="760" height="760" aria-label="十二颗葡萄愿望表盘"></canvas>
+          <div class="dial-center-overlay" id="dialCenter">
+            <div class="dial-num" id="dialNum">01</div>
+            <div class="dial-unit" id="dialUnit">月</div>
+          </div>
+          <!-- 试播十二响时的呼吸提示浮层 -->
+          <div class="chime-cue" id="cue" aria-live="assertive" hidden>
+            <div class="cue-month" id="cueMonth"></div>
+            <div class="cue-wish" id="cueWish"></div>
+            <div class="cue-whisper" id="cueWhisper"></div>
+          </div>
+        </div>
+
+        <!-- 右栏：已写愿望数 / 十二响进度 -->
+        <section class="side side-right">
+          <div class="idle-stats" id="idleStats">
+            <div class="meta-label">已写愿望</div>
+            <div class="count-value"><span id="wishCount">0</span> <span class="slash">/</span> 12</div>
+            <div class="wish-preview" id="wishPreview">轻点葡萄，查看或写下这一月的心愿</div>
+          </div>
+
+          <div class="play-stats" id="playStats" hidden>
+            <div class="meta-label" id="chimeStepLabel">准备开始</div>
+            <div class="step-value" id="chimeStepValue">第 1 颗</div>
+            <div class="progress-dots" id="progressDots" aria-hidden="true"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 底部主要入口 -->
+      <div class="cta-area">
+        <div class="cta-bar">
+          <button type="button" class="cta-primary" id="openEditor">
+            <span id="editorBtnText">写下十二个愿望</span>
+            <span class="cta-action" id="editorBtnAction">填写 ↗</span>
+          </button>
+          <button type="button" class="cta-secondary" id="quickPoster" hidden>
+            预览海报 ↗
+          </button>
+        </div>
+        <p class="privacy-note" id="privacyNote">愿望与照片仅保存在本机 · FOR 康康 BY BUN</p>
+      </div>
+    </section>
+
+    <!-- 底部操作栏 -->
+    <footer class="bottombar">
+      <button type="button" class="foot-btn" id="playToggle">
+        <span class="play-icon" id="playIcon" aria-hidden="true">▷</span>
+        <span id="playLabel">试播十二响</span>
+      </button>
+
+      <button type="button" class="foot-btn foot-center" id="openSlipDirect">
+        <span aria-hidden="true">✦</span>
+        <span>专属新年签</span>
+      </button>
+
+      <button type="button" class="foot-btn" id="modeToggle">
+        <span id="modeLabel">在一起计时</span>
+        <span aria-hidden="true">⇄</span>
+      </button>
+    </footer>
+
+    <!-- 十二响结束 / 专属新年签全屏浮层 -->
+    <section class="ending-overlay" id="ending" aria-modal="true" role="dialog" aria-label="给康康的新年签" hidden>
+      <div class="ending-inner">
+        <div class="ending-year" id="endingYear">2027</div>
+        <div class="ending-greeting" id="endingGreeting">新年快乐，康康</div>
+        <div class="ending-days" id="endingDays">2021·04·13 — 2027·01·01</div>
+
+        <button type="button" class="slip-card" id="slipCard" aria-expanded="false">
+          <div class="slip-tag" id="slipTag">NO. 01 / 致第六年</div>
+          <div class="slip-front" id="slipFront"></div>
+          <div class="slip-divider" aria-hidden="true"></div>
+          <div class="slip-hint" id="slipHint">轻触签文，看 bun 的悄悄话</div>
+          <div class="slip-back" id="slipBack" hidden></div>
+        </button>
+
+        <div class="ending-actions">
+          <button type="button" class="lucky-btn" id="againSlip">
+            <canvas id="luckyGrape" width="64" height="64" aria-hidden="true"></canvas>
+            <span>再抽一签</span>
+          </button>
+          <div class="ending-links">
+            <button type="button" class="text-link" id="endingPoster">生成纪念海报 ↗</button>
+            <span class="sep" aria-hidden="true">·</span>
+            <button type="button" class="text-link" id="closeEnding">回到表盘</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 愿望编辑器弹窗 -->
+  <dialog id="editor" class="sheet-dialog" aria-labelledby="editorHeading">
+    <div class="sheet-shell">
+      <header class="sheet-header">
+        <div class="sheet-title-group">
+          <canvas id="vine" width="120" height="120" aria-hidden="true"></canvas>
+          <div>
+            <div class="meta-label">2027 · LAS DOCE UVAS</div>
+            <h2 id="editorHeading">写给 2027 的十二个愿望</h2>
+            <p class="sheet-sub">每个月写下一句，也可以附上照片；全部只存在这台设备里。</p>
+          </div>
+        </div>
+        <button type="button" class="icon-close" id="closeEditor" aria-label="关闭愿望清单">✕</button>
+      </header>
+
+      <div class="cover-row">
+        <div class="cover-info">
+          <span class="meta-label">年度封面照片（可选）</span>
+          <span class="cover-status" id="coverStatus">未添加 · 会出现在纪念海报顶部</span>
+        </div>
+        <div class="cover-actions">
+          <img id="coverThumb" class="thumb-mini" alt="年度封面预览" hidden />
+          <button type="button" class="chip-btn" id="pickCoverBtn">+ 选一张照片</button>
+          <button type="button" class="chip-btn chip-ghost" id="clearCoverBtn" hidden>移除</button>
+        </div>
+      </div>
+
+      <div class="month-list" id="monthList"></div>
+
+      <footer class="sheet-footer">
+        <button type="button" class="chip-btn chip-ghost" id="clearAllBtn">清空愿望</button>
+        <div class="sheet-footer-right">
+          <button type="button" class="chip-btn" id="makePosterBtn" disabled>预览海报 ↗</button>
+          <button type="button" class="chip-btn chip-primary" id="saveEditorBtn">保存好了</button>
+        </div>
+      </footer>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" hidden />
+  </dialog>
+
+  <!-- 海报预览与导出弹窗 -->
+  <dialog id="printView" class="poster-dialog" aria-labelledby="posterHeading">
+    <div class="poster-shell">
+      <header class="poster-header">
+        <div>
+          <div class="meta-label">EDITORIAL PRINT · 2027</div>
+          <h2 id="posterHeading">康康的 2027 愿望海报</h2>
+        </div>
+        <button type="button" class="icon-close" id="closePoster" aria-label="关闭海报预览">✕</button>
+      </header>
+
+      <div class="poster-stage">
+        <img id="art" alt="给康康的2027十二颗葡萄纪念海报" />
+      </div>
+
+      <footer class="poster-footer">
+        <div class="poster-toggles">
+          <label class="toggle-chip" id="withPhotosWrap">
+            <input type="checkbox" id="withPhotos" checked />
+            <span>含照片</span>
+          </label>
+          <button type="button" class="chip-btn" id="posterThemeToggle">切换深浅版</button>
+        </div>
+        <div class="poster-actions">
+          <button type="button" class="chip-btn" id="sharePosterBtn" hidden>分享</button>
+          <button type="button" class="chip-btn chip-primary" id="downloadPosterBtn">下载原图 ↓</button>
+        </div>
+      </footer>
+      <p class="mobile-save-tip">手机端也可以直接长按上方海报保存到相册</p>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
